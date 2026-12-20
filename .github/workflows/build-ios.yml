@@ -1,0 +1,49 @@
+name: Build ZONIC iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios_app/**'
+      - 'static/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Sync WebAssets from static/
+        run: |
+          mkdir -p ios_app/WebAssets
+          cp -f static/index.html static/style.css static/app.js static/audioEngine.js static/presets.js static/hls.min.js static/logo.png ios_app/WebAssets/
+
+      - name: Generate Xcode Project & Build Release App
+        working-directory: ios_app
+        run: |
+          xcodegen generate
+          xcodebuild -project ZONIC.xcodeproj \
+            -scheme ZONIC \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package ZONIC.ipa
+        run: |
+          mkdir -p Payload
+          cp -R ios_app/build/Build/Products/Release-iphoneos/ZONIC.app Payload/ZONIC.app
+          zip -r -y zonic-website/ZONIC.ipa Payload
+
+      - name: Upload ZONIC.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZONIC-iOS-IPA
+          path: zonic-website/ZONIC.ipa

@@ -1,0 +1,22 @@
+name: ZONIC
+options:
+  bundleIdPrefix: com.zonic
+  deploymentTarget:
+    iOS: "14.0"
+targets:
+  ZONIC:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: ZONIC
+      - path: WebAssets
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zonic.caraudio
+        INFOPLIST_FILE: ZONIC/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"

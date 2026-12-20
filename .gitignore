@@ -1,0 +1,14 @@
+# Build & caches
+__pycache__/
+*.pyc
+build_apk/
+build_apk_gradle/.gradle/
+build_apk_gradle/app/build/
+build_apk_gradle/build/
+
+# Signing keystore & large binaries
+*.keystore
+*.jks
+*.apk
+*.ipa
+Payload/

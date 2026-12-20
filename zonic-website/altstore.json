@@ -1,0 +1,24 @@
+{
+  "name": "ZONIC Audio Labs",
+  "subtitle": "Car Audio DSP & Parametric EQ Player for iOS",
+  "apps": [
+    {
+      "name": "ZONIC",
+      "bundleIdentifier": "com.zonic.caraudio",
+      "developerName": "ZONIC Audio Labs",
+      "subtitle": "Greyed Frosted Glass Car Audio DSP & 10-Band EQ",
+      "localizedDescription": "Precision 10-band Parametric EQ, dynamic bass boost, spatial acoustics, synced lyrics, and offline audio playback.",
+      "iconURL": "./logo.png",
+      "tintColor": "#E8434A",
+      "versions": [
+        {
+          "version": "4.0",
+          "date": "2026-12-10",
+          "size": 6500000,
+          "downloadURL": "./ZONIC.ipa",
+          "localizedDescription": "ZONIC v4.0 iOS release with native AVPlayer background audio and lock-screen controls."
+        }
+      ]
+    }
+  ]
+}

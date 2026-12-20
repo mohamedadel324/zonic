@@ -1,0 +1,22 @@
+{
+  "name": "mohamed LOGAN | Car Audio & Subwoofer DSP",
+  "short_name": "mohamed LOGAN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06070a",
+  "theme_color": "#ff003c",
+  "orientation": "portrait",
+  "description": "Extreme Loudness, Subwoofer SPL Resonator, Car Meet Echo & Outside-the-Car Sound Projection DSP for Car Audio Enthusiasts.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

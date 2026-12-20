@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ZONIC</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23121212' stroke='%2323D5D5' stroke-width='4'/><polygon points='38,30 72,50 38,70' fill='%2323D5D5'/></svg>">
+</head>
+<body>
+
+    <!-- Desktop Wide View Toggle Pill (only visible on wide screens) -->
+    <button class="desktop-view-toggle" id="desktopViewToggle" title="Toggle Wide View">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        <span>Toggle Full View</span>
+    </button>
+
+    <div class="spotify-app" id="spotifyAppContainer">
+        
+        <!-- Sleek ZONIC Toast HUD -->
+        <div class="toast-hud" id="toastHud">
+            <span class="toast-dot" id="toastDot"></span>
+            <div class="toast-spinner" id="toastSpinner" style="display:none;"></div>
+            <span id="toastMsg">Ready</span>
+        </div>
+
+        <!-- ==============================================
+             SCREENS CONTAINER (Search, Carrozzeria DSP, Your Library)
+             ============================================== -->
+        <div class="screens-container">
+
+            <!-- SCREEN 1: SEARCH (Default Spotify Discovery) -->
+            <section class="screen-view active" id="screen-search">
+                <div class="search-screen-content">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="/logo.png" alt="ZONIC" style="width:32px; height:32px; border-radius:8px; object-fit:cover; border:1px solid rgba(239,51,56,0.4);">
+                            <div class="search-page-title" style="margin-bottom:0; letter-spacing:1px;">ZONIC</div>
+                        </div>
+                    </div>
+                    
+                    <div class="search-box-wrap">
+                        <svg class="search-icon-pos" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" class="spotify-search-input" id="searchInput" placeholder="What do you want to play?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                        <button class="search-clear-btn" id="searchClearBtn" style="display:none;">✕</button>
+                        <div id="searchSuggestions" class="search-suggestions-dropdown" style="display:none;"></div>
+                    </div>
+
+                    <!-- Instant Search Results -->
+                    <div id="searchResultsSection" style="display:none; margin-bottom: 24px;">
+                        <div style="font-size:14px; font-weight:700; color:var(--text-subdued); margin-bottom:10px;">Search Results</div>
+                        <div id="searchResultsList" style="display:flex; flex-direction:column; gap:4px;"></div>
+                    </div>
+
+                    <!-- In-Feed Native Ad Slot (Only shown if ad loads, zero empty space) -->
+                    <div id="inFeedAdSlot" style="display:none; margin-bottom:14px;"></div>
+
+                    <!-- Suggested Songs Only -->
+                    <div id="trendingSection">
+                        <div id="trendingHeading" style="font-size:16px; font-weight:800; letter-spacing:-0.3px; margin: 8px 0 12px;">Suggested Songs</div>
+                        <div id="trendingList" style="display:flex; flex-direction:column; gap:4px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: CARROZZERIA & PIONEER DSP STUDIO -->
+            <section class="screen-view" id="screen-dsp">
+                <div class="dsp-screen-content">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <div class="dsp-main-heading" style="margin-bottom:0;">Carrozzeria DSP</div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--spotify-green);">Tune</span>
+                            <label class="switch-control">
+                                <input type="checkbox" id="masterBypassToggle">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="dspLockNotice" style="display:none; margin:0 0 12px; padding:10px 14px; border-radius:12px; background:rgba(232,67,74,0.16); border:1px solid rgba(232,67,74,0.38); color:#F9F8F6; font-size:12.5px; font-weight:700;"></div>
+
+                    <!-- Block 1: Extreme Pre-Amp Maximizer -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">Loudness Maximizer</span>
+                            <span class="dsp-block-badge">+24dB ANALOG SAT</span>
+                        </div>
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Pre-Amp Gain Boost (Max +12dB Safe)</span>
+                                <span class="dsp-cyan-val" id="preampVal">+4.0 dB</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="preampSlider" min="0" max="12" value="4" step="0.5">
+                        </div>
+
+                        <!-- Pioneer Dynamic Loudness (ASR) -->
+                        <div class="dsp-control-unit" style="margin-bottom:0;">
+                            <div class="dsp-labels">
+                                <span>Pioneer Dynamic Loudness (ASR)</span>
+                                <span class="dsp-cyan-val" id="loudnessVal">OFF</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:4px;">
+                                <button class="lib-chip-btn active" data-loudness="off">OFF</button>
+                                <button class="lib-chip-btn" data-loudness="low">LOW</button>
+                                <button class="lib-chip-btn" data-loudness="mid">MID</button>
+                                <button class="lib-chip-btn" data-loudness="high">HIGH</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block 2: 3-Way Active Crossover & Subwoofer -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">Active 3-Way Crossover</span>
+                            <span class="dsp-block-badge">OUTDOOR THROW</span>
+                        </div>
+
+                        <!-- Subwoofer 50Hz Control -->
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Subwoofer 50Hz Control (-18 to +12 dB)</span>
+                                <span class="dsp-cyan-val" id="subBoostVal">0.0 dB</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="subBoostSlider" min="-18" max="12" value="0" step="1">
+                        </div>
+
+                        <!-- 105Hz Punch -->
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Mid-Bass Kick Punch 105Hz (-15 to +10 dB)</span>
+                                <span class="dsp-cyan-val" id="bassPunchVal">0.0 dB</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="bassPunchSlider" min="-15" max="10" value="0" step="0.5">
+                        </div>
+
+                        <!-- Virtual Subwoofer Harmonics -->
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Virtual Subwoofer Harmonics (Max 65%)</span>
+                                <span class="dsp-cyan-val" id="virtualSubVal">0%</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="virtualSubSlider" min="0" max="65" value="0" step="5">
+                        </div>
+
+                        <!-- 100Hz Midrange HPF & Vocal Throw -->
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Midrange 2.4kHz Vocal Throw (100Hz HPF)</span>
+                                <span class="dsp-cyan-val" id="midThrowVal">+8.0 dB</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="midThrowSlider" min="0" max="16" value="8" step="0.5">
+                        </div>
+
+                        <!-- Horn Tweeters -->
+                        <div class="dsp-control-unit" style="margin-bottom:0;">
+                            <div class="dsp-labels">
+                                <span>Horn & Bullet Tweeter Sparkle (8.5kHz)</span>
+                                <span class="dsp-cyan-val" id="hornTrebleVal">+6.0 dB</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="hornTrebleSlider" min="0" max="16" value="6" step="0.5">
+                        </div>
+                    </div>
+
+                    <!-- Block 3: Stadium Echo & Delay -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">Car Meet Stadium Echo</span>
+                            <label class="switch-control">
+                                <input type="checkbox" id="echoToggle">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Delay Time (Stereo Ping-Pong)</span>
+                                <span class="dsp-cyan-val" id="echoTimeVal">300 ms</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="echoTimeSlider" min="0.05" max="0.70" value="0.30" step="0.01">
+                        </div>
+
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Echo Feedback / Repeats (Max 70%)</span>
+                                <span class="dsp-cyan-val" id="echoFeedbackVal">55%</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="echoFeedbackSlider" min="0.10" max="0.70" value="0.55" step="0.02">
+                        </div>
+
+                        <div class="dsp-control-unit" style="margin-bottom:0;">
+                            <div class="dsp-labels">
+                                <span>Wet Mix Level (Max 65%)</span>
+                                <span class="dsp-cyan-val" id="echoMixVal">45%</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="echoMixSlider" min="0.10" max="0.65" value="0.45" step="0.02">
+                        </div>
+                    </div>
+
+                    <!-- Block 4: Pitch & Speed -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">Pitch & Speed Control</span>
+                            <button class="btn-pill-cancel" id="resetPitchSpeedBtn" style="padding:2px 8px; font-size:12px; color:var(--spotify-green);">Reset</button>
+                        </div>
+
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Pitch Shifter</span>
+                                <span class="dsp-cyan-val" id="pitchVal">0 st</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="pitchSlider" min="-12" max="12" value="0" step="1">
+                        </div>
+
+                        <div class="dsp-control-unit" style="margin-bottom:0;">
+                            <div class="dsp-labels">
+                                <span>Playback Speed</span>
+                                <span class="dsp-cyan-val" id="speedVal">1.00x</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="speedSlider" min="0.5" max="2.0" value="1.0" step="0.01">
+                        </div>
+                    </div>
+
+                    <!-- Block 5: Parametric EQ Studio (Capriccio Interactive Curve) -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">Parametric EQ</span>
+                            <button class="btn-pill-cancel" id="resetEqBtn" style="padding:2px 8px; font-size:12px; color:var(--spotify-green);">Flat</button>
+                        </div>
+
+                        <!-- Visual Canvas Curve Grid -->
+                        <div class="peq-canvas-wrap">
+                            <canvas id="eqCurveCanvas" width="360" height="150"></canvas>
+                        </div>
+
+                        <!-- Band Selectors 1 to 10 -->
+                        <div class="peq-bands-strip" id="peqBandsStrip"></div>
+
+                        <!-- Current Selected Band Parameter Adjusters -->
+                        <div class="peq-band-editor">
+                            <!-- Center Frequency -->
+                            <div class="peq-control-row">
+                                <div class="dsp-labels">
+                                    <span>Center Frequency</span>
+                                    <span class="dsp-cyan-val" id="peqFreqVal">1000 Hz</span>
+                                </div>
+                                <div class="peq-slider-with-steppers">
+                                    <button class="peq-step-btn" id="peqFreqMinus">−</button>
+                                    <input type="range" class="dsp-slider-input" id="peqFreqSlider" min="20" max="20000" step="1" value="1000">
+                                    <button class="peq-step-btn" id="peqFreqPlus">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Bandwidth / Q -->
+                            <div class="peq-control-row">
+                                <div class="dsp-labels">
+                                    <span>Bandwidth (Q)</span>
+                                    <span class="dsp-cyan-val" id="peqQVal">1.4 Q</span>
+                                </div>
+                                <div class="peq-slider-with-steppers">
+                                    <button class="peq-step-btn" id="peqQMinus">−</button>
+                                    <input type="range" class="dsp-slider-input" id="peqQSlider" min="0.3" max="8.0" step="0.1" value="1.4">
+                                    <button class="peq-step-btn" id="peqQPlus">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Gain (dB) -->
+                            <div class="peq-control-row" style="margin-bottom:0;">
+                                <div class="dsp-labels">
+                                    <span>Gain</span>
+                                    <span class="dsp-cyan-val" id="peqGainVal">+0.0 dB</span>
+                                </div>
+                                <div class="peq-slider-with-steppers">
+                                    <button class="peq-step-btn" id="peqGainMinus">−</button>
+                                    <input type="range" class="dsp-slider-input" id="peqGainSlider" min="-12" max="12" step="0.5" value="0">
+                                    <button class="peq-step-btn" id="peqGainPlus">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible Quick 10-Band Sliders -->
+                        <details style="margin-top:14px;">
+                            <summary style="font-size:12px; font-weight:700; color:var(--text-subdued); cursor:pointer; padding:4px 0;">All 10 Band Sliders</summary>
+                            <div id="eqSlidersContainer" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
+                        </details>
+                    </div>
+
+                    <!-- Block 6: 3D Spatial Audio & Surround -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">3D Audio & Spatializer</span>
+                            <span class="dsp-block-badge">8D ENGINE</span>
+                        </div>
+                        <div class="dsp-control-unit" style="margin-bottom:0;">
+                            <div class="dsp-labels">
+                                <span>Spatial Staging Mode</span>
+                                <span class="dsp-cyan-val" id="spatialModeVal">OFF</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-top:6px;">
+                                <button class="lib-chip-btn active" data-spatial="off">OFF</button>
+                                <button class="lib-chip-btn" data-spatial="3d_normal">3D Normal</button>
+                                <button class="lib-chip-btn" data-spatial="3d_concert">3D Concert</button>
+                                <button class="lib-chip-btn" data-spatial="3d_bass">3D Bass</button>
+                                <button class="lib-chip-btn" data-spatial="3d_techno">3D Techno</button>
+                                <button class="lib-chip-btn" data-spatial="8d_cinema">8D Cinema</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block 7: Reverb & Ambience Simulator -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <span class="dsp-block-title">Acoustic Reverb</span>
+                            <label class="switch-control">
+                                <input type="checkbox" id="reverbToggle">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="dsp-control-unit">
+                            <div class="dsp-labels">
+                                <span>Room Type</span>
+                                <span class="dsp-cyan-val" id="reverbRoomVal">Hall</span>
+                            </div>
+                            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:6px;">
+                                <button class="lib-chip-btn" data-room="room">Room</button>
+                                <button class="lib-chip-btn active" data-room="hall">Hall</button>
+                                <button class="lib-chip-btn" data-room="cathedral">Cathedral</button>
+                                <button class="lib-chip-btn" data-room="arena">Arena</button>
+                            </div>
+                        </div>
+                        <div class="dsp-control-unit" style="margin-bottom:0;">
+                            <div class="dsp-labels">
+                                <span>Reverb Mix Level</span>
+                                <span class="dsp-cyan-val" id="reverbMixVal">35%</span>
+                            </div>
+                            <input type="range" class="dsp-slider-input" id="reverbMixSlider" min="0.05" max="0.75" step="0.02" value="0.35">
+                        </div>
+                    </div>
+
+                    <!-- Block 8: Karaoke Center Vocal Cut -->
+                    <div class="dsp-block">
+                        <div class="dsp-block-header">
+                            <div>
+                                <span class="dsp-block-title">Karaoke Vocal Remover</span>
+                                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Attenuates lead vocals using center-channel phase cancellation</div>
+                            </div>
+                            <label class="switch-control">
+                                <input type="checkbox" id="vocalCutToggle">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SCREEN 3: EFFECTS BROWSER (Capriccio-Style) -->
+            <section class="screen-view" id="screen-effects">
+                <div class="effects-screen-content">
+                    <div class="effects-header-row">
+                        <div class="dsp-main-heading" style="margin-bottom:0;">Effects</div>
+                        <span class="dsp-block-badge" id="effectCountBadge" style="font-size:12px; padding:4px 10px;">102 Effects</span>
+                    </div>
+                    <div id="effectsLockNotice" style="display:none; margin:0 0 12px; padding:10px 14px; border-radius:12px; background:rgba(232,67,74,0.16); border:1px solid rgba(232,67,74,0.38); color:#F9F8F6; font-size:12.5px; font-weight:700;"></div>
+
+                    <!-- Capriccio-Style Tabs: Presets / Custom Effects -->
+                    <div class="effects-tab-row">
+                        <button class="effects-tab-btn active" data-etab="presets">Presets</button>
+                        <button class="effects-tab-btn" data-etab="custom">Custom Effects</button>
+                    </div>
+
+                    <!-- Presets Tab Content -->
+                    <div class="effects-tab-panel active" id="effectsPresetsPanel">
+                        <!-- Category Chips -->
+                        <div class="effects-category-chips" id="effectsCategoryChips"></div>
+
+                        <!-- Effects List -->
+                        <div class="effects-list" id="effectsList"></div>
+                    </div>
+
+                    <!-- Custom Effects Tab Content -->
+                    <div class="effects-tab-panel" id="effectsCustomPanel">
+                        <div style="padding:12px 0;">
+                            <button class="btn-pill-green" id="saveCurrentAsPresetBtn" style="width:100%; padding:12px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                Save Current Settings as Preset
+                            </button>
+                        </div>
+                        <div id="customEffectsList" style="display:flex; flex-direction:column; gap:4px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 4: YOUR LIBRARY -->
+            <section class="screen-view" id="screen-library">
+                <div class="library-screen-content">
+                    <div class="lib-header-row">
+                        <div class="lib-title-text">Your Library</div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button class="detail-fav-btn" id="openAuthBtn" style="padding:6px 14px; font-size:12px;">Sign In</button>
+                            <button class="transport-icon-btn" id="newPlaylistBtn" title="Create Playlist" style="color:var(--text-base);">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 1. Spotify "Liked Songs" Card (Always First) -->
+                    <div class="liked-card-banner" id="likedSongsBanner">
+                        <div class="liked-gradient-box">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+                        </div>
+                        <div class="liked-info-text">
+                            <div class="liked-main-title">Liked Songs</div>
+                            <div class="liked-count-label" id="likedCountText">0 songs</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Recently Played (Listening History) Card -->
+                    <div class="liked-card-banner" id="historyBanner" style="margin-top:8px;">
+                        <div class="liked-gradient-box" style="background:linear-gradient(135deg, #4A4D58, #23252C);">
+                            <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <div class="liked-info-text">
+                            <div class="liked-main-title">Recently Played</div>
+                            <div class="liked-count-label" id="historyCountText">0 tracks</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. ZONIC "Downloaded" Offline Folder Card -->
+                    <div class="liked-card-banner" id="downloadedSongsBanner" style="margin-top:8px;">
+                        <div class="liked-gradient-box" style="background:linear-gradient(135deg, #E8434A, #6b1115);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        </div>
+                        <div class="liked-info-text">
+                            <div class="liked-main-title">Downloaded</div>
+                            <div class="liked-count-label" id="downloadedCountText">0 offline songs</div>
+                        </div>
+                    </div>
+
+                    <!-- Unified Library List (Playlists + Saved Albums + Followed Artists, Sorted by Listening) -->
+                    <div id="unifiedLibraryList" style="display:flex; flex-direction:column; gap:6px; margin-top:14px;"></div>
+
+                    <!-- Legacy containers kept hidden for compatibility -->
+                    <div id="likedSongsSection" style="display:none;"><button id="closeLikedSongsBtn" style="display:none;"></button><div id="likedSongsList"></div></div>
+                    <div id="downloadedSongsSection" style="display:none;"><button id="closeDownloadedSongsBtn" style="display:none;"></button><div id="downloadedSongsList"></div></div>
+                    <div id="savedArtistsSection" style="display:none;"><div id="savedArtistsList"></div></div>
+                    <div id="savedAlbumsSection" style="display:none;"><div id="savedAlbumsList"></div></div>
+                    <div id="playlistsList" style="display:none;"></div>
+
+                    <!-- Queue List Section -->
+                    <div id="queueSection" style="display:none; margin-top:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <span style="font-size:14px; font-weight:700; color:var(--text-subdued);">Playback Queue</span>
+                            <button class="btn-pill-cancel" id="clearQueueBtn" style="font-size:12px; padding:2px 8px; color:var(--spotify-green);">Clear</button>
+                        </div>
+                        <div id="queueList" style="display:flex; flex-direction:column; gap:4px;"></div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ==============================================
+             SPOTIFY MINI-PLAYER BAR (Above bottom nav)
+             ============================================== -->
+        <div class="spotify-mini-player" id="spotifyMiniPlayer">
+            <div class="mini-player-left" id="miniPlayerOpenArea">
+                <img class="mini-thumb" id="miniThumbImg" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=120&auto=format&fit=crop&q=80" alt="Thumbnail">
+                <div class="mini-meta">
+                    <div class="mini-title" id="miniTitle">Select a track</div>
+                    <div class="mini-artist" id="miniArtist">ZONIC</div>
+                </div>
+            </div>
+            <div class="mini-player-right">
+                <button class="spotify-heart-btn" id="miniHeartBtn" title="Like">
+                    <svg id="miniHeartSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </button>
+                <button class="transport-icon-btn" id="miniPlayPauseBtn" title="Play / Pause" style="color:var(--text-base); padding:4px;">
+                    <svg id="miniPlayIconSvg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+            </div>
+            <div class="mini-progress-line">
+                <div class="mini-progress-fill" id="miniProgressFill"></div>
+            </div>
+        </div>
+
+        <!-- ==============================================
+             SPOTIFY MOBILE BOTTOM NAVIGATION BAR
+             ============================================== -->
+        <nav class="spotify-nav-bar">
+            <button class="spotify-nav-item" data-target="player">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                <span>Playing</span>
+            </button>
+            <button class="spotify-nav-item active" data-target="search">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <span>Search</span>
+            </button>
+            <button class="spotify-nav-item" data-target="effects">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>Effects</span>
+            </button>
+            <button class="spotify-nav-item" data-target="dsp">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                <span>Tuner</span>
+            </button>
+            <button class="spotify-nav-item" data-target="library">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                <span>Library</span>
+            </button>
+        </nav>
+
+        <!-- ==============================================
+             FULLSCREEN NOW PLAYING SCREEN (SPOTIFY MOBILE)
+             ============================================== -->
+        <div class="now-playing-fullscreen minimized" id="nowPlayingFullscreen">
+            <div class="np-bg-blur" id="npBgBlur"></div>
+            <div class="np-bg-gradient" id="npBgGradient"></div>
+            
+            <!-- Top Header -->
+            <div class="np-top-header">
+                <button class="transport-icon-btn" id="npMinimizeBtn" title="Minimize">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="np-header-center">
+                    <span class="np-playing-from">PLAYING FROM</span>
+                    <span class="np-playlist-title" id="npPlayingFromText">ZONIC DSP</span>
+                </div>
+                <button class="transport-icon-btn" id="npMoreOptionsBtn" title="Options">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                </button>
+            </div>
+
+            <!-- 1:1 High-Res Artwork -->
+            <div class="np-album-art-wrap">
+                <img class="np-album-img" id="npAlbumImg" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=600&auto=format&fit=crop&q=80" alt="Album Cover">
+                <div class="np-buffering-hud" id="npBufferingHud">
+                    <div class="np-spinner"></div>
+                    <span class="np-buffering-text" id="npBufferingText">Playing...</span>
+                </div>
+            </div>
+
+            <!-- Metadata & Heart Row -->
+            <div class="np-meta-row">
+                <div class="np-meta-texts">
+                    <div class="np-song-title" id="npSongTitle">Select a track</div>
+                    <div class="np-artist-name" id="npArtistName">ZONIC</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button class="spotify-heart-btn" id="npDownloadBtn" title="Download Song">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    </button>
+                    <button class="spotify-heart-btn" id="npHeartBtn" title="Save to Your Library">
+                        <svg id="npHeartSvg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timeline Scrubber -->
+            <div class="np-scrubber-section">
+                <div class="np-progress-track" id="npProgressTrack">
+                    <div class="np-progress-fill" id="npProgressFill"></div>
+                </div>
+                <div class="np-time-row">
+                    <span id="npCurrentTime">0:00</span>
+                    <span id="npTotalDuration">0:00</span>
+                </div>
+            </div>
+
+            <!-- Transport Row (100% Crisp Official Spotify SVGs) -->
+            <div class="np-transport-row">
+                <!-- Shuffle -->
+                <button class="transport-icon-btn" id="npShuffleBtn" title="Shuffle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                </button>
+
+                <!-- Previous -->
+                <button class="transport-icon-btn" id="npPrevBtn" title="Previous">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"></line></svg>
+                </button>
+
+                <!-- Big 60px Cyan Circular Play/Pause -->
+                <button class="big-play-btn" id="npPlayPauseBtn" title="Play">
+                    <svg id="npPlayPauseIconSvg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+
+                <!-- Next -->
+                <button class="transport-icon-btn" id="npNextBtn" title="Next">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"></line></svg>
+                </button>
+
+                <!-- Repeat -->
+                <button class="transport-icon-btn" id="npRepeatBtn" title="Repeat">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                </button>
+            </div>
+
+            <!-- Car Audio Quick Modes Strip -->
+            <div class="np-car-modes-strip">
+                <button class="car-mode-chip active" data-preset="street_blast">Street Blast (+16dB)</button>
+                <button class="car-mode-chip" data-preset="sub_earthquake">Earthquake Bass (+22dB)</button>
+                <button class="car-mode-chip" data-preset="car_meet_echo">Stadium Echo (Dub)</button>
+                <button class="car-mode-chip" data-preset="bass_echo_monster">Bass + Echo Flex</button>
+                <button class="car-mode-chip" data-preset="turbo_loudness">Turbo +22dB Gain</button>
+                <button class="car-mode-chip" data-preset="chuchero_midrange">Chuchero Horns</button>
+                <button class="car-mode-chip" data-preset="carrozzeria_jdm">Carrozzeria Master</button>
+            </div>
+
+            <!-- Utility Row (Queue, Effects, DSP Studio, Lyrics) -->
+            <div class="np-bottom-utilities">
+                <button class="util-btn" id="npOpenEffectsBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>Effects (50+)</span>
+                </button>
+                <button class="util-btn" id="npOpenDspBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <span>Tuner</span>
+                </button>
+                <button class="util-btn" id="npOpenLyricsBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    <span>Lyrics</span>
+                </button>
+                <button class="util-btn" id="npAddToQueueBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    <span>Queue</span>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ==============================================
+             MODALS & DRAWERS
+             ============================================== -->
+        <!-- Create Playlist Modal -->
+        <div class="modal-overlay-bg" id="newPlaylistModal">
+            <div class="modal-card-box">
+                <div class="modal-head-title">Give your playlist a name</div>
+                <input type="text" class="modal-input-field" id="newPlaylistNameInput" placeholder="My Car Mix..." autocomplete="off">
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button class="btn-pill-cancel" id="cancelPlaylistBtn">Cancel</button>
+                    <button class="btn-pill-green" id="confirmPlaylistBtn">Create</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add To Playlist Modal -->
+        <div class="modal-overlay-bg" id="addToPlaylistModal">
+            <div class="modal-card-box">
+                <div class="modal-head-title">Add to Playlist</div>
+                <div id="playlistSelectList" style="max-height:220px; overflow-y:auto; margin-bottom:16px;"></div>
+                <div style="display:flex; justify-content:flex-end;">
+                    <button class="btn-pill-cancel" id="closeAddToPlaylistBtn">Done</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Custom Preset Modal -->
+        <div class="modal-overlay-bg" id="savePresetModal">
+            <div class="modal-card-box">
+                <div class="modal-head-title">Save Current Settings</div>
+                <div class="save-preset-modal-content">
+                    <input type="text" class="modal-input-field" id="savePresetNameInput" placeholder="Effect name..." autocomplete="off">
+                    <input type="text" class="modal-input-field" id="savePresetDescInput" placeholder="Description (optional)" autocomplete="off" style="margin-bottom:0;">
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+                    <button class="btn-pill-cancel" id="cancelSavePresetBtn">Cancel</button>
+                    <button class="btn-pill-green" id="confirmSavePresetBtn">Save Effect</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Song Options Bottom Action Sheet (3-Dots Menu) -->
+        <div class="modal-overlay-bg" id="songOptionsModal" style="align-items:flex-end; padding:0;">
+            <div class="action-sheet-box">
+                <div class="action-sheet-header">
+                    <img id="optTrackImg" src="" alt="" class="action-sheet-thumb">
+                    <div style="min-width:0; flex:1;">
+                        <div id="optTrackTitle" class="action-sheet-title">Track Title</div>
+                        <div id="optTrackArtist" class="action-sheet-artist">Artist</div>
+                    </div>
+                </div>
+                <div class="action-sheet-list">
+                    <button class="action-sheet-item" id="optAddQueueBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                        <span>Add to Queue</span>
+                    </button>
+                    <button class="action-sheet-item" id="optAddPlaylistBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                        <span>Add to Playlist</span>
+                    </button>
+                    <button class="action-sheet-item" id="optLikeBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        <span id="optLikeText">Like Song</span>
+                    </button>
+                    <button class="action-sheet-item" id="optDownloadBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Download Song</span>
+                    </button>
+                    <button class="action-sheet-item" id="optGoToArtistBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <span>Go to Artist</span>
+                    </button>
+                    <button class="action-sheet-item" id="optFollowArtistBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                        <span id="optFollowArtistText">Follow Artist</span>
+                    </button>
+                    <button class="action-sheet-item" id="optGoToAlbumBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                        <span>Go to Album</span>
+                    </button>
+                    <button class="action-sheet-item" id="optOpenDspBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line></svg>
+                        <span>Tune in Carrozzeria DSP</span>
+                    </button>
+                    <button class="action-sheet-item" id="optCloseBtn" style="justify-content:center; color:var(--text-subdued); border-top:1px solid rgba(255,255,255,0.08); margin-top:4px;">
+                        <span>Cancel</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spotify-style Artist / Album Detail Page -->
+        <div class="detail-page-overlay" id="detailPageOverlay">
+            <div class="detail-hero-header" id="detailHeroHeader">
+                <div class="detail-top-bar">
+                    <button class="transport-icon-btn" id="detailBackBtn" title="Back" style="background:rgba(0,0,0,0.45); border-radius:50%; width:36px; height:36px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <span id="detailTypeBadge" style="font-size:11px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.8);">ARTIST</span>
+                    <div style="width:36px;"></div>
+                </div>
+                <div class="detail-hero-content">
+                    <img id="detailCoverImg" src="" alt="" class="detail-cover-img">
+                    <div class="detail-title-text" id="detailTitleText">Title</div>
+                    <div class="detail-sub-text" id="detailSubText">Subtitle</div>
+                    <div class="detail-actions-row">
+                        <button class="detail-fav-btn" id="detailFavBtn">Follow</button>
+                        <button class="detail-fav-btn" id="detailDownloadAllBtn" style="display:none;">Download All</button>
+                        <button class="detail-play-btn" id="detailPlayBtn" title="Play All">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-tracks-wrap" id="detailTracksList"></div>
+        </div>
+
+        <!-- Fullscreen Spotify-Style Synced Lyrics Page -->
+        <div class="lyrics-fullscreen-overlay" id="lyricsDrawer">
+            <div class="lyrics-fs-header">
+                <div class="lyrics-fs-track">
+                    <img id="lyricsThumbImg" class="lyrics-fs-thumb" src="/logo.png" alt="">
+                    <div class="lyrics-fs-meta">
+                        <div id="lyricsTrackTitle" class="lyrics-fs-title">Loading...</div>
+                        <div id="lyricsArtistTitle" class="lyrics-fs-artist">ZONIC</div>
+                    </div>
+                </div>
+                <button class="transport-icon-btn lyrics-close-btn" id="closeLyricsBtn" title="Close Lyrics">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+            </div>
+            <div id="lyricsContent" class="lyrics-fs-body"></div>
+            <div class="lyrics-fs-footer">
+                <div class="lyrics-fs-progress-track">
+                    <div class="lyrics-fs-progress-fill" id="lyricsProgressFill"></div>
+                </div>
+                <button class="big-play-btn lyrics-play-btn" id="lyricsPlayPauseBtn" title="Play / Pause">
+                    <svg id="lyricsPlayIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                    <svg id="lyricsPauseIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Version Update Required Modal -->
+    <div class="modal-overlay-bg" id="updateRequiredModal" style="z-index:9500;">
+        <div class="modal-card-box" style="max-width:340px; padding:24px; text-align:center;">
+            <img src="/logo.png" alt="ZONIC" style="width:60px; height:60px; border-radius:16px; margin-bottom:12px;">
+            <div style="font-size:18px; font-weight:900; margin-bottom:8px;">Update Required</div>
+            <div id="updateRequiredMsg" style="font-size:13px; color:var(--text-subdued); margin-bottom:16px;">Please update ZONIC to the latest version.</div>
+        </div>
+    </div>
+
+    <!-- Supabase Account & Listening Stats Modal -->
+    <div class="modal-overlay-bg" id="authModal">
+        <div class="modal-card-box" style="max-width:360px; padding:22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <div style="font-size:18px; font-weight:800;">ZONIC Account</div>
+                <button class="transport-icon-btn" id="closeAuthModalBtn" style="font-size:16px;">✕</button>
+            </div>
+
+            <div id="authSignedOutView" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="font-size:12.5px; color:var(--text-subdued); margin-bottom:2px;">Sign in to sync your liked songs, playlists, history, and artist listening minutes.</div>
+                <input type="email" id="authEmailInput" class="spotify-search-input" placeholder="Email address" style="padding:11px 14px; border-radius:12px;">
+                <input type="password" id="authPasswordInput" class="spotify-search-input" placeholder="Password" style="padding:11px 14px; border-radius:12px;">
+                <div id="authErrorText" style="font-size:12px; color:var(--spotify-green); min-height:16px;"></div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-pill-green" id="authSignInBtn" style="flex:1; padding:10px;">Sign In</button>
+                    <button class="btn-pill-cancel" id="authSignUpBtn" style="flex:1; padding:10px;">Sign Up</button>
+                </div>
+                <div style="text-align:center; font-size:11px; color:var(--text-muted); margin:4px 0;">or</div>
+                <button class="btn-pill-cancel" id="authGoogleBtn" style="width:100%; padding:10px; display:flex; align-items:center; justify-content:center; gap:9px; font-weight:700;">
+                    <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.4 0 10.6 0 12s.6 3.6 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+                    <span>Continue with Google</span>
+                </button>
+            </div>
+
+            <div id="authSignedInView" style="display:none; flex-direction:column; gap:12px;">
+                <div style="padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);">
+                    <div id="authUserName" style="font-size:15px; font-weight:800;">ZONIC User</div>
+                    <div id="authUserEmail" style="font-size:12px; color:var(--text-subdued);"></div>
+                </div>
+                <div style="font-size:12px; font-weight:800; color:var(--text-subdued); text-transform:uppercase; letter-spacing:0.6px;">Top Artists (Minutes Listened)</div>
+                <div id="authArtistStatsList" style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow-y:auto;"></div>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <button class="btn-pill-green" id="authSyncNowBtn" style="flex:1; padding:10px;">Sync Now</button>
+                    <button class="btn-pill-cancel" id="authSignOutBtn" style="flex:1; padding:10px;">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden HTML5 Audio Element for Web Audio API -->
+    <audio id="audioPlayer" crossOrigin="anonymous"></audio>
+
+    <script src="hls.min.js"></script>
+    <script src="audioEngine.js"></script>
+    <script src="presets.js"></script>
+    <script src="supabaseSync.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
