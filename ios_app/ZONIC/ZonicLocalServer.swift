@@ -272,12 +272,13 @@ final class ZonicLocalServer {
            let root = try? JSONSerialization.jsonObject(with: data) {
             walkArtistBrowse(root, artistName: name, songs: &songs, albums: &albums, singles: &singles, thumb: &thumb)
         }
-        if songs.isEmpty && !name.isEmpty,
-           let sData = Data(ytmSearchJson(query: name, limit: 16).utf8) as Data?,
-           let obj = (try? JSONSerialization.jsonObject(with: sData)) as? [String: Any],
-           let res = obj["results"] as? [[String: Any]] {
-            songs = res
-            if thumb.isEmpty { thumb = res.first?["thumbnail"] as? String ?? "" }
+        if songs.isEmpty && !name.isEmpty {
+            let sData = Data(ytmSearchJson(query: name, limit: 16).utf8)
+            if let obj = (try? JSONSerialization.jsonObject(with: sData)) as? [String: Any],
+               let res = obj["results"] as? [[String: Any]] {
+                songs = res
+                if thumb.isEmpty { thumb = res.first?["thumbnail"] as? String ?? "" }
+            }
         }
         let resp: [String: Any] = ["name": name, "id": artistId, "thumbnail": thumb, "songs": songs, "albums": albums, "singles": singles]
         if let d = try? JSONSerialization.data(withJSONObject: resp), let s = String(data: d, encoding: .utf8) { return s }
